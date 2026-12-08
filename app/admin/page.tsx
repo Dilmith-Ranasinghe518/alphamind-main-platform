@@ -10,6 +10,10 @@ import {
   uploadImage,
   importSubjectJsx,
   parseSubjectFromJsx,
+  getBackendMode,
+  subscribeBackendMode,
+  resetDemoData,
+  BackendMode,
   PageConfig,
   PageSummary,
   PageSection,
@@ -71,6 +75,7 @@ const PAGE_ICONS: Record<string, any> = {
 
 export default function AdminPage() {
   // Authentication State
+  const [backendMode, setBackendMode] = useState<BackendMode>(() => getBackendMode());
   const [isAuthenticated, setIsAuthenticated] = useState<boolean>(false);
   const [token, setToken] = useState<string>('');
   const [loginUsername, setLoginUsername] = useState<string>('admin');
@@ -190,6 +195,11 @@ export default function AdminPage() {
   };
 
 
+  // Track backend vs demo mode
+  useEffect(() => {
+    return subscribeBackendMode(setBackendMode);
+  }, []);
+
   // Check auth on load
   useEffect(() => {
     const savedToken = localStorage.getItem('main_platform_admin_token');
@@ -257,6 +267,16 @@ export default function AdminPage() {
     localStorage.removeItem('main_platform_admin_token');
     setToken('');
     setIsAuthenticated(false);
+  };
+
+  const handleResetDemo = async () => {
+    resetDemoData();
+    await loadPagesSummary();
+    if (selectedSlug) {
+      await loadPageConfig(selectedSlug);
+    }
+    setSaveSuccessMsg('Demo data has been reset to defaults.');
+    setTimeout(() => setSaveSuccessMsg(''), 4000);
   };
 
   const handleSaveConfig = async () => {
@@ -601,6 +621,12 @@ export default function AdminPage() {
             </div>
             <h1 className="text-2xl font-bold tracking-tight text-white">Main Platform Admin</h1>
             <p className="mt-2 text-sm text-slate-400">Sign in to configure subject carousels and contents page-by-page</p>
+            {backendMode === 'demo' && (
+              <div className="mt-3 inline-flex items-center gap-2 rounded-full border border-amber-500/30 bg-amber-500/10 px-3 py-1 text-[11px] font-semibold text-amber-300">
+                <span className="h-1.5 w-1.5 rounded-full bg-amber-400 animate-pulse" />
+                <span>Demo Mode Active — Backend Not Connected</span>
+              </div>
+            )}
           </div>
 
           {loginError && (
@@ -681,9 +707,15 @@ export default function AdminPage() {
             </div>
             <div>
               <h2 className="text-base font-bold text-white leading-tight">Admin Configurator</h2>
-              <span className="text-xs text-emerald-400 font-medium flex items-center gap-1">
-                <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" /> Python Backend Active
-              </span>
+              {backendMode === 'demo' ? (
+                <span className="text-xs text-amber-400 font-medium flex items-center gap-1">
+                  <span className="h-1.5 w-1.5 rounded-full bg-amber-400 animate-pulse" /> Demo Mode (Local Storage)
+                </span>
+              ) : (
+                <span className="text-xs text-emerald-400 font-medium flex items-center gap-1">
+                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" /> Python Backend Active
+                </span>
+              )}
             </div>
           </div>
         </div>
@@ -736,7 +768,16 @@ export default function AdminPage() {
         </div>
 
         {/* Footer Logout */}
-        <div className="border-t border-slate-800 p-3">
+        <div className="border-t border-slate-800 p-3 space-y-2">
+          {backendMode === 'demo' && (
+            <button
+              onClick={handleResetDemo}
+              className="flex w-full items-center justify-center gap-2 rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-2 text-xs font-semibold text-amber-300 hover:bg-amber-500/20 transition cursor-pointer"
+            >
+              <ArrowPathIcon className="h-4 w-4" />
+              <span>Reset Demo Data</span>
+            </button>
+          )}
           <button
             onClick={handleLogout}
             className="flex w-full items-center justify-center gap-2 rounded-xl border border-slate-800 bg-slate-950 px-4 py-2.5 text-xs font-semibold text-rose-400 hover:bg-rose-500/10 hover:border-rose-500/20 transition cursor-pointer"
@@ -817,7 +858,7 @@ export default function AdminPage() {
               ) : (
                 <CloudArrowUpIcon className="h-4 w-4" />
               )}
-              <span>Save Page to DB</span>
+              <span>{backendMode === 'demo' ? 'Save Page (Demo)' : 'Save Page to DB'}</span>
             </button>
           </div>
         </header>
@@ -847,7 +888,11 @@ export default function AdminPage() {
           {isLoadingPages ? (
             <div className="flex h-64 items-center justify-center text-slate-500 gap-3">
               <ArrowPathIcon className="h-6 w-6 animate-spin text-amber-500" />
-              <span className="text-sm">Loading page configuration from Python Backend...</span>
+              <span className="text-sm">
+                {backendMode === 'demo'
+                  ? 'Loading demo page configuration...'
+                  : 'Loading page configuration from Python Backend...'}
+              </span>
             </div>
           ) : !activeConfig ? (
             <div className="flex h-64 items-center justify-center text-slate-500">
@@ -1765,7 +1810,7 @@ export default function AdminPage() {
                 ) : (
                   <ArrowDownTrayIcon className="h-4 w-4" />
                 )}
-                <span>Import into Database</span>
+                <span>{backendMode === 'demo' ? 'Import into Demo Store' : 'Import into Database'}</span>
               </button>
             </div>
           </div>

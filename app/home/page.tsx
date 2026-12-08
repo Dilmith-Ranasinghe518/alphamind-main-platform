@@ -15,6 +15,7 @@ import SubjectCarousel from '@/components/SubjectCarousel';
 import Footer from '@/components/layout/Footer';
 import MobileContentsDropdown from '@/components/MobileContentsDropdown';
 import DynamicPageConfig from '@/components/DynamicPageConfig';
+import DemoModeBanner from '@/components/DemoModeBanner';
 import { fetchPageConfig, PageConfig, PageItem } from '@/lib/api';
 import { allCourses } from '@/Data/data';
 
@@ -213,6 +214,8 @@ export default function Home() {
                 isDark={isDark}
               />
 
+              <DemoModeBanner theme={theme} />
+
               <HeroCarousel />
 
               {/* Subject Carousel Managed from Admin Panel */}
@@ -224,7 +227,7 @@ export default function Home() {
                 onSelectSubject={handleSelectSubject}
               />
 
-              <DynamicPageConfig slug="home" />
+              <DynamicPageConfig slug="home" excludeSectionId={carouselSection?.id} theme={theme} />
             </main>
 
             <Footer />

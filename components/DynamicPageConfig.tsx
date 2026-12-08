@@ -7,9 +7,11 @@ import Link from 'next/link';
 interface DynamicPageConfigProps {
   slug: string;
   className?: string;
+  excludeSectionId?: string;
+  theme?: 'light' | 'dark';
 }
 
-export default function DynamicPageConfig({ slug, className = '' }: DynamicPageConfigProps) {
+export default function DynamicPageConfig({ slug, className = '', excludeSectionId, theme = 'dark' }: DynamicPageConfigProps) {
   const [config, setConfig] = useState<PageConfig | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
 
@@ -85,15 +87,15 @@ export default function DynamicPageConfig({ slug, className = '' }: DynamicPageC
 
       {/* Sections and Items */}
       {config.sections.map((sec) => {
-        if (!sec.isVisible) return null;
+        if (!sec.isVisible || (excludeSectionId && sec.id === excludeSectionId)) return null;
         const visibleItems = sec.items.filter((i) => i.isVisible);
         if (visibleItems.length === 0) return null;
 
         return (
           <section key={sec.id} className="space-y-4">
             <div>
-              <h2 className="text-xl font-bold tracking-tight text-white">{sec.title}</h2>
-              {sec.subtitle && <p className="text-xs text-slate-400">{sec.subtitle}</p>}
+              <h2 className={`text-xl font-bold tracking-tight ${theme === 'light' ? 'text-slate-900' : 'text-white'}`}>{sec.title}</h2>
+              {sec.subtitle && <p className={`text-xs ${theme === 'light' ? 'text-slate-600' : 'text-slate-400'}`}>{sec.subtitle}</p>}
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">

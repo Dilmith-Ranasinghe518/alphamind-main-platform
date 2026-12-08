@@ -1,10 +1,12 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
   allowedDevOrigins: ['192.168.1.15', '192.168.1.19', '192.168.1.3'],
   async rewrites() {
-    const backendUrl = process.env.NEXT_PUBLIC_BACKEND_URL || 'http://135.125.200.112:9002';
+    const backendUrl = process.env.BACKEND_URL || process.env.NEXT_PUBLIC_BACKEND_URL;
+    if (!backendUrl || process.env.NEXT_PUBLIC_DEMO_MODE === 'true') {
+      return [];
+    }
     return [
       {
         source: '/api/proxy/:path*',
@@ -19,4 +21,3 @@ const nextConfig: NextConfig = {
 };
 
 export default nextConfig;
-
